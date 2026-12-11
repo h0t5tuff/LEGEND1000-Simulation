@@ -125,17 +125,17 @@ remage --ignore-warnings -s GDML=geom/l1000geom/l1000.gdml -s SKIP=false -s NPOI
 2. So `sim/sim.mac` keeps decays out of it, by position.
 3. [legend-exp/legend-pygeom-l1000#142](https://github.com/legend-exp/legend-pygeom-l1000/pull/142) fixes it: the
    argon closes 1 µm below the top, leaving ~0.03 kg (EFCu 231.54 → 176.05 kg).
-4. `geom/RTlidfix/` is the evidence (requested by Luigi Pertoldi): `before/` and `after/` hold the GDML at the PR's
-   base and head, `confine.mac` samples 1000 remage vertices uniformly in `reentrance_tube_copper`, and `pr142.C`
-   plots the tube's top from both. 240 of 1000 vertices fall in the lid before, none after.
+4. `geom/l1000geom/RTlidfix/` is the evidence (requested by Luigi Pertoldi): `l1000_before.gdml` and
+   `l1000_after.gdml` are the GDML at the PR's base and head, `ana.mac` samples 1000 remage vertices uniformly in
+   `reentrance_tube_copper`, and `sim.C` plots the tube's top from both. 240 of 1000 vertices fall in the lid before, none after.
 
-![PR 142](geom/RTlidfix/pr142.png)
+![PR 142](geom/l1000geom/RTlidfix/rtlid.png)
 
 ```bash
-cd geom/RTlidfix
-remage -q -g before/l1000.gdml -o before/vtx.root -w confine.mac
-remage -q -g after/l1000.gdml -o after/vtx.root -w confine.mac
-root -l -b -q pr142.C
+cd geom/l1000geom/RTlidfix
+remage -q -g l1000_before.gdml -o vtx_before.root -w ana.mac
+remage -q -g l1000_after.gdml -o vtx_after.root -w ana.mac
+root -l -b -q sim.C
 ```
 
 ### 2. Decays

@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""Build LEGEND.app, one double-click app for the repo's three viewers, and install it in /Applications: l200 and
-l1000 (the LEGEND-200 and LEGEND-1000 geometries, peeled layer by layer) and rt (the LEGEND-1000 re-entrance tube
-designs). It offers the three when it opens.
+"""Build LEGEND.app, one double-click app for the repo's four viewers, and install it in /Applications: l200 and
+l1000 (the LEGEND-200 and LEGEND-1000 geometries, peeled layer by layer), rt (the LEGEND-1000 re-entrance tube
+designs) and bcs (the BACoN calibration source, peeled the same way). It offers the four when it opens.
 
     ~/venvs/v/bin/python app/make_app.py
 
-It builds in a temporary folder: each viewer's data (l200 and l1000 the autopeel's meshes, layers and colours; rt
+It builds in a temporary folder: each viewer's data (l200, l1000 and bcs the autopeel's meshes, layers and colours; rt
 the design scan of output/designs.json and the tube's mesh from the GDML) with its picture for the choices; the icon
 (the l1000 picture above the label, an Icon Composer package compiled by actool); legend.swift + autopeel.swift +
 rt.swift compiled for Apple silicon and Intel; the bundle, signed ad hoc. It installs it as /Applications/LEGEND.app
@@ -33,6 +33,7 @@ VIEWS = {  # the source of each viewer's geometry, its window title, its picture
     "l200": {"peel": "geom/l200geom/l200-autopeel.py", "title": "LEGEND-200", "view": (62, 25, 1.0)},
     "l1000": {"peel": "geom/l1000geom/l1000-autopeel.py", "title": "LEGEND-1000", "view": (40, 30, 1.15)},
     "rt": {"peel": "geom/l1000geom/l1000-autopeel.py", "title": "LEGEND-1000 re-entrance tube designs", "view": (80, 20, 1.0, -40)},
+    "bcs": {"peel": "geom/bcsgeom/bcs-geometry.py", "title": "BACoN calibration source", "view": (70, 20, 1.0)},
 }
 ICON = {"picture": "l1000", "label": "LEGEND", "fill": ("#1d6b6f", "#08262a")}  # background gradient (top, bottom)
 SHOW = ("string hardware", "ultem", "PEN")  # autopeel layers drawn with the HPGe detectors in the l200 and l1000 pictures
@@ -54,10 +55,10 @@ def load_peel(peel: Path):
     return m
 
 
-def peel_actors(m) -> list:
-    """The HPGe core plus the SHOW layers of an autopeel."""
+def peel_actors(m, every: bool = False) -> list:
+    """The HPGe core plus the SHOW layers of an autopeel (every layer if every)."""
     layers, _ = m.assemble(m.load_geometry(), m.read_colours())
-    return [actor for j, lay in enumerate(layers) if j == len(layers) - 1 or any(k in lay["label"] for k in SHOW)
+    return [actor for j, lay in enumerate(layers) if every or j == len(layers) - 1 or any(k in lay["label"] for k in SHOW)
             for actor, _ in lay["actors"]]
 
 
@@ -329,7 +330,7 @@ def build_bundle(app: Path, pkg: Path) -> None:
 
 def main():
     if sys.argv[1:]:
-        sys.exit("usage: make_app.py   (no arguments: it builds LEGEND.app with l200, l1000 and rt)")
+        sys.exit("usage: make_app.py   (no arguments: it builds LEGEND.app with l200, l1000, rt and bcs)")
     if not DESIGNS.exists():
         sys.exit(f"no {DESIGNS}: run ana/ana.C first")
     peels = {}
@@ -347,7 +348,7 @@ def main():
                 n_tri, n_bytes = export_designs(m, tube, v["title"], res / key)
                 print(f"rt: the tube in {n_tri / 1e3:.0f} k triangles; with the design scan {n_bytes / 1e6:.1f} MB")
             else:
-                actors = peel_actors(m)
+                actors = peel_actors(m, every=key == "bcs")
                 n_layers, n_bytes = export_geometry(m, v["title"], res / key)
                 print(f"{key}: {n_layers} layers, {n_bytes / 1e6:.1f} MB")
             render(actors, res / key / "render.png", *v["view"])  # its picture in the choices

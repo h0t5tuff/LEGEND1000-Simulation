@@ -1,9 +1,10 @@
-// LEGEND.app: one app for the repo's three viewers. On launch it offers l200 and l1000 (autopeel.swift: the LEGEND-200
-// and LEGEND-1000 geometries, peeled layer by layer) and rt (rt.swift: the LEGEND-1000 re-entrance tube designs);
+// LEGEND.app: one app for the repo's four viewers. On launch it offers l200, l1000 and bcs (autopeel.swift: the
+// LEGEND-200 and LEGEND-1000 geometries and the BACoN calibration source, peeled layer by layer) and rt (rt.swift: the
+// LEGEND-1000 re-entrance tube designs);
 // each reads its own folder of the bundle's Resources, all written by make_app.py. Closing a viewer comes back here.
 // Built by make_app.py:
 //   xcrun swiftc -O -parse-as-library -swift-version 5 legend.swift autopeel.swift rt.swift
-// Hidden check: <app>/Contents/MacOS/LEGEND --snapshot out.png [--open l200|l1000|rt] [that viewer's options] draws
+// Hidden check: <app>/Contents/MacOS/LEGEND --snapshot out.png [--open l200|l1000|rt|bcs] [that viewer's options] draws
 // the choices (or that viewer) offscreen and quits.
 
 import AppKit
@@ -130,6 +131,7 @@ let choices: [(key: String, line: String)] = [
     ("l200", "The LEGEND-200 geometry, peeled layer by layer as you rotate it."),
     ("l1000", "The LEGEND-1000 geometry, peeled layer by layer as you rotate it."),
     ("rt", "The LEGEND-1000 re-entrance tube: the BI of every split into SS, Cu and EFCu."),
+    ("bcs", "The BACoN calibration source: Cu housing, Al plate, filters and SiPM windows, peeled as you rotate it."),
 ]
 
 final class ChoiceCard: Card {
@@ -180,7 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func makeChooser() {
         let cardW: CGFloat = 250, cardH: CGFloat = 372, gap: CGFloat = 20, pad: CGFloat = 32
-        let width = 3 * cardW + 2 * gap, size = NSSize(width: width + 2 * pad, height: cardH + 150)
+        let n = CGFloat(choices.count), width = n * cardW + (n - 1) * gap, size = NSSize(width: width + 2 * pad, height: cardH + 150)
         chooser = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .closable, .miniaturizable],
                            backing: .buffered, defer: false)
         chooser.isReleasedWhenClosed = false

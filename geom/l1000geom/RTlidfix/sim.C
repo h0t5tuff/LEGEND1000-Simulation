@@ -1,6 +1,6 @@
 // PR #142: top of the re-entrance tube before vs after, from each l1000.gdml, with the
-// remage vertices sampled uniformly in reentrance_tube_copper (confine.mac).
-// root -l -b -q pr142.C
+// remage vertices sampled uniformly in reentrance_tube_copper (ana.mac).
+// root -l -b -q sim.C
 TString g;  // the GDML being read
 TGraph *rz(TString name) {  // rzpoints of a genericPolycone
   auto p = new TGraph();
@@ -17,12 +17,12 @@ double kg(TGraph *p) {  // copper mass of the rz polygon revolved about the axis
   }
   return fabs(v) * TMath::Pi() / 3 * 8.96e-6;
 }
-void pr142() {
+void sim() {
   auto c = new TCanvas("c", "", 1200, 500);
   c->Divide(2, 1);
   const char *tag[2] = {"before", "after"};
   for (int i = 0; i < 2; i++) {
-    std::ifstream f(Form("%s/l1000.gdml", tag[i]));
+    std::ifstream f(Form("l1000_%s.gdml", tag[i]));
     g.ReadFile(f);
     auto ar = rz("liquid_argon_underground"), ss = rz("reentrance_tube_layer_steel_316L_outer_bound");
     // copper = its solid minus its daughters: the argon and the OFHC copper and steel layers
@@ -34,7 +34,7 @@ void pr142() {
     double rw = ar->GetX()[n - 2], top = TMath::MaxElement(ss->GetN(), ss->GetY());
     auto lid = new TGraph(4, new double[4]{rw, 0, 0, rw},
                           new double[4]{ar->GetY()[n - 2], ar->GetY()[n - 1], top, top});
-    auto t = TFile::Open(Form("%s/vtx.root", tag[i]))->Get<TTree>("stp/vtx");
+    auto t = TFile::Open(Form("vtx_%s.root", tag[i]))->Get<TTree>("stp/vtx");
     c->cd(i + 1);
     gPad->DrawFrame(0, top - 10, 1050, top + 1,
         Form("%s: copper %.2f kg, %lld of %lld vertices in the top 10 mm;r [mm];z [mm]",
@@ -54,5 +54,5 @@ void pr142() {
     leg->AddEntry(lid, Form("copper lid, %.2f kg", kg(lid)), "f");
     leg->Draw();
   }
-  c->SaveAs("pr142.png");
+  c->SaveAs("rtlid.png");
 }
