@@ -34,7 +34,8 @@ PARTS = {
 LAYERS = [
     ("Cu source housing", r"SourceHousing"),
     ("Al plate", r"AlPlate"),
-    ("polycarbonate and glass filters", r"PolycarbonateFilter|GlassFilter"),
+    ("polycarbonate filter", r"PolycarbonateFilter"),
+    ("glass filter", r"GlassFilter"),
 ]
 
 
